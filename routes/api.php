@@ -36,6 +36,7 @@ use App\Http\Controllers\MessageController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\SchoolInformationController;
 use App\Http\Controllers\ExaminationManagementController;
+use App\Http\Controllers\ClassPerformanceController;
 
 /*
 |--------------------------------------------------------------------------
@@ -171,6 +172,11 @@ Route::controller(ExaminationManagementController::class)->group(function () {
     Route::post('/grading-scales', 'storeGradingScale');
     Route::put('/grading-scales/{id}', 'updateGradingScale');
     Route::delete('/grading-scales/{id}', 'destroyGradingScale');
+});
+
+Route::controller(ClassPerformanceController::class)->group(function () {
+    Route::get('/performance/class/{id}', 'show');
+    Route::get('/performance/class/{id}/trends', 'trends');
 });
 
 });
