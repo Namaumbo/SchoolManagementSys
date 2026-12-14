@@ -88,7 +88,13 @@ class SubjectController extends Controller
         $subject->department = $request->department ?? null;
         $subject->description = $request->description ?? null;
         $subject->status = $request->status ?? 'active';
-        $subject->created_at = Carbon::now();
+
+        // Only stamp created_at for brand new records; an update must not
+        // rewrite the subject's original creation time.
+        if (! $subject->exists) {
+            $subject->created_at = Carbon::now();
+        }
+
         $subject->updated_at = Carbon::now();
 
         $subject->save();
@@ -160,10 +166,26 @@ class SubjectController extends Controller
             if (Subject::where('id', $id)->exists()) {
                 $subject = Subject::find($id);
 
-                // Validate the request
+                $schoolId = $request->user() ? $request->user()->school_id : null;
+
+                // Subjects are unique per school (school_id, name/code), so the
+                // uniqueness check has to be scoped to the same school.
                 $validator = Validator::make($request->all(), [
-                    'name' => 'required|string|max:255|unique:subjects,name,' . $id,
-                    'code' => 'required|integer|unique:subjects,code,' . $id,
+                    'name' => [
+                        'required',
+                        'string',
+                        'max:255',
+                        Rule::unique('subjects', 'name')
+                            ->ignore($id)
+                            ->where(fn ($query) => $query->where('school_id', $schoolId)),
+                    ],
+                    'code' => [
+                        'required',
+                        'integer',
+                        Rule::unique('subjects', 'code')
+                            ->ignore($id)
+                            ->where(fn ($query) => $query->where('school_id', $schoolId)),
+                    ],
                     'periodsPerWeek' => 'required|integer|min:1|max:50',
                     'department' => 'nullable|string|max:255',
                     'description' => 'nullable|string',

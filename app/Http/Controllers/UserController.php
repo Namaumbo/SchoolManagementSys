@@ -53,9 +53,9 @@ class UserController extends Controller
         return $this->userService->login($request);
     }
 
-    public function logout(): JsonResponse
+    public function logout(Request $request): JsonResponse
     {
-        return $this->userService->logout();
+        return $this->userService->logout($request);
     }
 
 

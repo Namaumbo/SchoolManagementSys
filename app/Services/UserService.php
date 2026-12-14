@@ -319,10 +319,20 @@ class UserService
         }
     }
 
-    public function logout(): JsonResponse
+    public function logout(Request $request): JsonResponse
     {
-        Auth::logout();
-        Log::info('User logged out successfully', ['user_id' => Auth::user()->id]);
+        $user = $request->user();
+
+        // Login issues a Sanctum bearer token, so Auth::logout() alone would
+        // leave that token valid. Revoke the token used for this request.
+        $token = $user ? $user->currentAccessToken() : null;
+        if ($token && method_exists($token, 'delete')) {
+            $token->delete();
+        }
+
+        if ($user) {
+            Log::info('User logged out successfully', ['user_id' => $user->id]);
+        }
 
         return response()->json([
             'status' => 'success',
