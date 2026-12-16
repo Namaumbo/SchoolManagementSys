@@ -701,7 +701,7 @@ class UserService
         }
     }
 
-    public function getAllocationsForUser(int $userId): JsonResponse
+    public function getAllocationsForUser(): JsonResponse
     {
         try {
             $user = Auth::user();
