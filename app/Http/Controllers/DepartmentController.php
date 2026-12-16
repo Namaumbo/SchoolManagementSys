@@ -34,6 +34,30 @@ class DepartmentController extends Controller
     }
 
     /**
+     * Display the specified department.
+     *
+     * @param int $id
+     * @return JsonResponse
+     */
+    public function show(int $id): JsonResponse
+    {
+        $department = Department::with('headOfDepartment')->find($id);
+
+        if (!$department) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Department not found',
+            ], ResponseAlias::HTTP_NOT_FOUND);
+        }
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Department retrieved successfully',
+            'data' => new DepartmentResource($department),
+        ], ResponseAlias::HTTP_OK);
+    }
+
+    /**
      * Store a newly created department.
      *
      * @param Request $request
